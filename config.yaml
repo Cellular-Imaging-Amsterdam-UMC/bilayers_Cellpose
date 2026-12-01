@@ -1,0 +1,291 @@
+# Bilayers spec of this workflow; the Slurm client reads it directly from the repository (at a release tag).
+# Cellpose 4.2.1.1 (Cellpose-SAM and CellposeDINO): instance segmentation of cells and nuclei, run with
+# Cellpose's own command line (python -m cellpose) by the hook in wrapper.py, which stages each image
+# with explicit axes (Cellpose guesses them) and stacks the masks of multi-plane images back together.
+citations:
+- name: Cellpose
+  doi: https://doi.org/10.1101/2025.04.28.651001
+  license: BSD-3-Clause
+  description: 'Cellpose-SAM: superhuman generalization for cellular segmentation. Pachitariu M, Rariden M,
+    Stringer C (2025), bioRxiv. Cellpose 4.2.1.1, https://github.com/MouseLand/cellpose, models cpsam_v2,
+    cpsam, cpdino, cpdino-vitb (https://huggingface.co/mouseland/cellpose-sam).'
+- name: 'Cellpose: a generalist algorithm for cellular segmentation'
+  doi: https://doi.org/10.1038/s41592-020-01018-x
+  license: BSD-3-Clause
+  description: Stringer C, Wang T, Michaelos M, Pachitariu M (2021). Nature Methods 18, 100-106. The
+    Cellpose method (flows to masks).
+- name: DINOv3
+  doi: https://doi.org/10.48550/arXiv.2508.10104
+  license: DINOv3 License
+  description: 'Simeoni O et al. (2025), DINOv3. The backbone of the cpdino and cpdino-vitb models; the
+    dinov3 code (https://github.com/facebookresearch/dinov3) is installed for them.'
+
+docker_image:
+  org: cellularimagingcf
+  name: bilayers_cellpose
+  tag: v1.0.0
+  platform: linux/amd64
+
+algorithm_folder_name: cellpose
+
+exec_function:
+  name: generate_cli_command
+  # the tool inside the container (its own venv); wrapper.py runs it on the staged images.
+  # Fixed flags: masks as TIFF, no _seg.npy (Cellpose writes it next to the input image), progress in the log.
+  cli_command: /opt/cellpose/bin/python -m cellpose --verbose --save_tif --no_npy
+  hidden_args:
+
+inputs:
+- name: input_folder
+  type: image
+  label: Input images
+  description: 'Images to segment: 2-D or 3-D, one to three channels used (see Channels). Every time point
+    is segmented separately. OME-Zarr is converted to OME-TIFF first: Cellpose reads TIFF.'
+  cli_tag: --dir
+  cli_order: 1
+  default: directory
+  optional: false
+  format:
+  - tiff
+  unique_string:
+  - '*'
+  folder_name: /data/in
+  file_count: multiple
+  section_id: inputs
+  mode: beginner
+  subtype:
+  - grayscale
+  - color
+  depth: true
+  timepoints: true
+  tiled: false
+  pyramidal: false
+
+outputs:
+- name: output_folder
+  type: image
+  label: Masks
+  description: 'Per image: <name>_cp_masks.ome.tif, the instance labels (0 = background, 1..n = cells),
+    with the time points and Z planes of the input and its pixel sizes.'
+  cli_tag: --savedir
+  cli_order: 2
+  default: directory
+  optional: false
+  format:
+  - tiff
+  unique_string:
+  - _cp_masks
+  folder_name: /data/out
+  file_count: multiple
+  section_id: outputs
+  mode: beginner
+  subtype:
+  - label
+  depth: true
+  timepoints: true
+  tiled: false
+  pyramidal: false
+
+parameters:
+- name: pretrained_model
+  type: dropdown
+  label: Model
+  description: 'Built-in Cellpose model: cpsam_v2 (Cellpose-SAM v2, the default), cpsam (the original
+    Cellpose-SAM), cpdino (CellposeDINO, DINOv3 ViT-L backbone), cpdino-vitb (CellposeDINO, smaller ViT-B).'
+  options:
+  - label: Cellpose-SAM v2 (cpsam_v2)
+    value: cpsam_v2
+  - label: Cellpose-SAM (cpsam)
+    value: cpsam
+  - label: CellposeDINO ViT-L (cpdino)
+    value: cpdino
+  - label: CellposeDINO ViT-B (cpdino-vitb)
+    value: cpdino-vitb
+  default: cpsam_v2
+  multiselect: false
+  cli_tag: --pretrained_model
+  cli_order: 3
+  optional: false
+  section_id: model
+  mode: beginner
+- name: channels
+  type: textbox
+  label: Channels
+  description: 'Channels to segment on, 0-based and comma-separated (e.g. "1" or "0,2"), at most three,
+    in that order. Empty: the first three channels, as Cellpose does. The models use all given channels
+    together (e.g. cytoplasm and nuclei); no channel roles need to be set.'
+  default: ''
+  cli_tag: --channels
+  cli_order: 4
+  optional: true
+  section_id: inputs
+  mode: beginner
+- name: diameter
+  type: float
+  label: Cell diameter (pixels)
+  description: 'Expected cell diameter in pixels; the image is rescaled so cells are about 30 pixels.
+    0: no rescaling (the models work for diameters of roughly 7.5 to 120 pixels without it).'
+  default: 0.0
+  cli_tag: --diameter
+  cli_order: 5
+  optional: false
+  section_id: segmentation
+  mode: beginner
+- name: flow_threshold
+  type: float
+  label: Flow threshold
+  description: Maximum flow error of a mask; increase for more masks (and more ill-shaped ones), decrease
+    for fewer. 0 turns this check off. Not used in 3-D.
+  default: 0.4
+  cli_tag: --flow_threshold
+  cli_order: 6
+  optional: false
+  section_id: segmentation
+  mode: beginner
+- name: cellprob_threshold
+  type: float
+  label: Cell probability threshold
+  description: Pixels above this cell probability (logit, about -6 to 6) are used for masks; decrease to
+    find more and larger masks, increase for fewer and smaller.
+  default: 0.0
+  cli_tag: --cellprob_threshold
+  cli_order: 7
+  optional: false
+  section_id: segmentation
+  mode: beginner
+- name: min_size
+  type: integer
+  label: Minimum mask size (pixels)
+  description: Masks smaller than this (pixels, or voxels in 3-D) are removed; -1 keeps all.
+  default: 15
+  cli_tag: --min_size
+  cli_order: 8
+  optional: false
+  section_id: segmentation
+  mode: beginner
+- name: exclude_on_edges
+  type: checkbox
+  label: Exclude masks on edges
+  description: Remove masks that touch the image border.
+  default: false
+  append_value: false
+  cli_tag: --exclude_on_edges
+  cli_order: 9
+  optional: true
+  section_id: segmentation
+  mode: beginner
+- name: niter
+  type: integer
+  label: Dynamics iterations
+  description: Iterations of the flow dynamics that make the masks; 0 sets it from the diameter. Increase
+    (e.g. 2000) for long, thin cells.
+  default: 0
+  cli_tag: --niter
+  cli_order: 10
+  optional: false
+  section_id: segmentation
+  mode: advanced
+- name: augment
+  type: checkbox
+  label: Augment
+  description: Run on overlapping tiles and their flips and average the results (slower, sometimes more
+    accurate).
+  default: false
+  append_value: false
+  cli_tag: --augment
+  cli_order: 11
+  optional: true
+  section_id: segmentation
+  mode: advanced
+- name: no_norm
+  type: checkbox
+  label: Do not normalize
+  description: Use the intensities as they are instead of scaling the 1st to 99th percentile to 0-1.
+  default: false
+  append_value: false
+  cli_tag: --no_norm
+  cli_order: 12
+  optional: true
+  section_id: segmentation
+  mode: advanced
+- name: no_resample
+  type: checkbox
+  label: Do not resample
+  description: Compute the masks at the rescaled size instead of resampling the flows to the image size
+    first (faster; more jagged masks with a large diameter).
+  default: false
+  append_value: false
+  cli_tag: --no_resample
+  cli_order: 13
+  optional: true
+  section_id: segmentation
+  mode: advanced
+- name: do_3D
+  type: checkbox
+  label: Segment in 3-D
+  description: Segment Z stacks in 3-D (flows from the XY, XZ and YZ planes). Off, each Z plane is segmented
+    separately unless the stitch threshold is set.
+  default: false
+  append_value: false
+  cli_tag: --do_3D
+  cli_order: 14
+  optional: true
+  section_id: three_d
+  mode: beginner
+- name: stitch_threshold
+  type: float
+  label: Stitch threshold
+  description: 'Without 3-D: segment each Z plane in 2-D, then join masks of neighbouring planes that overlap
+    by more than this IoU into 3-D masks. 0: no stitching.'
+  default: 0.0
+  cli_tag: --stitch_threshold
+  cli_order: 15
+  optional: false
+  section_id: three_d
+  mode: beginner
+- name: anisotropy
+  type: float
+  label: Anisotropy
+  description: Z step divided by the XY pixel size, for 3-D segmentation (e.g. 2.0 for a Z step twice the
+    pixel size).
+  default: 1.0
+  cli_tag: --anisotropy
+  cli_order: 16
+  optional: false
+  section_id: three_d
+  mode: beginner
+- name: flow3D_smooth
+  type: float
+  label: 3-D flow smoothing
+  description: Standard deviation of a Gaussian smoothing of the 3-D flows; increase (e.g. 1 or 2) when
+    masks are fragmented along Z. 0 = no smoothing.
+  default: 0.0
+  cli_tag: --flow3D_smooth
+  cli_order: 17
+  optional: false
+  section_id: three_d
+  mode: advanced
+- name: use_gpu
+  type: checkbox
+  label: Use GPU
+  description: Use a CUDA GPU when one is available (the job must have one, e.g. Apptainer with --nv);
+    otherwise it runs on the CPU, much slower.
+  default: true
+  append_value: false
+  cli_tag: --use_gpu
+  cli_order: 18
+  optional: true
+  section_id: hardware
+  mode: beginner
+- name: batch_size
+  type: integer
+  label: Batch size
+  description: Number of 256x256 tiles run at once; decrease when the GPU runs out of memory.
+  default: 8
+  cli_tag: --batch_size
+  cli_order: 19
+  optional: false
+  section_id: hardware
+  mode: advanced
+
+display_only:
