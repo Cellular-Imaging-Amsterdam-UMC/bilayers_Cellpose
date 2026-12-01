@@ -139,9 +139,8 @@ It sets `docker_image.tag` in `config.yaml`, tests, builds the image and pushes 
 secrets). Only then does it push the tag and the GitHub release. See the `release-workflow` skill.
 
 The image is large: about 8 GB compressed and 20 GB unpacked, mostly PyTorch's CUDA libraries and the
-four models. A standard GitHub runner has about 14 GB of free disk, which may not be enough to build it.
-If the build runs out of space, free disk on the runner first (in the template's `release.yml`), or use a
-larger runner.
+four models. v1.0.0 built on a standard GitHub runner in about 9 minutes. If a later build runs out of
+disk, free disk on the runner first (in the template's `release.yml`), or use a larger runner.
 
 ## Credit and license
 

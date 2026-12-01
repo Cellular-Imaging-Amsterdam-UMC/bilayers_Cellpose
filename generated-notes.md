@@ -45,6 +45,10 @@ default parameters and `--do_3D` for 3-D. Results, all on the CPU:
 - Container test like a Slurm job (CPU): 2-D OME-TIFF, 2-D OME-Zarr and 3-D, matching the reference run.
 - `run.sh` with Docker; all four models load from the image without network.
 - The `workflow-outputs` loader and `notebooks/read-outputs.ipynb` ran without errors on the kept outputs.
+- Release v1.0.0 (2026-12-01): the Release workflow built the image on a standard GitHub runner (about
+  9 minutes, enough disk) and published `cellularimagingcf/bilayers_cellpose:v1.0.0` and `latest`
+  (index digest `sha256:67c43ec6…`); tag `v1.0.0` has `docker_image.tag: "v1.0.0"`; GitHub release
+  https://github.com/Cellular-Imaging-Amsterdam-UMC/bilayers_Cellpose/releases/tag/v1.0.0.
 
 ## Still to verify
 
@@ -53,7 +57,5 @@ default parameters and `--do_3D` for 3-D. Results, all on the CPU:
   the CPU reference in a few pixels.
 - BIOMERO/Slurm: not deployed (not part of this procedure). The Slurm job must request a GPU and run
   Apptainer with `--nv` to use it, and needs room for a 20 GB image (≈8 GB SIF).
-- Release: not run. The image is ~8 GB compressed; the Release workflow builds it on a GitHub runner,
-  whose free disk (~14 GB) may not be enough (see the README).
 - Apptainer/Podman runs of `run.sh`; `augment`, `no_resample`, `niter`, `flow3D_smooth`,
   `stitch_threshold` not exercised in a run.
