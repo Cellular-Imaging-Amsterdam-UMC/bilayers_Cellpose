@@ -23,7 +23,7 @@ citations:
 docker_image:
   org: cellularimagingcf
   name: bilayers_cellpose
-  tag: v1.0.0
+  tag: "v1.0.0"
   platform: linux/amd64
 
 algorithm_folder_name: cellpose
