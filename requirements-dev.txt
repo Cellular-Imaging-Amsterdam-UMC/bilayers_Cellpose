@@ -1,1 +1,1 @@
-bilayers-auto-container[test] @ git+https://github.com/NL-BioImaging/bilayers-auto-container.git
+bilayers-auto-container[test] @ git+https://github.com/NL-BioImaging/bilayers-auto-container.git@v0.1.0

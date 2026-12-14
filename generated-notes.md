@@ -50,6 +50,24 @@ default parameters and `--do_3D` for 3-D. Results, all on the CPU:
   (index digest `sha256:67c43ec6…`); tag `v1.0.0` has `docker_image.tag: "v1.0.0"`; GitHub release
   https://github.com/Cellular-Imaging-Amsterdam-UMC/bilayers_Cellpose/releases/tag/v1.0.0.
 
+## Template pinned to v0.1.0 (2026-12-14)
+
+With AI assistance (Claude Code), for
+[bilayers-auto-container#6](https://github.com/NL-BioImaging/bilayers-auto-container/issues/6): the
+template was installed from its default branch, so rebuilding a release tag later could give a
+different image and RO-Crate. It is now pinned to its first release.
+
+| Change | What it does |
+|---|---|
+| `Dockerfile`, `requirements-dev.txt` | Install `bilayers-auto-container` at `@v0.1.0` (was: the default branch). That release requires `fair-metadata-integration>=0.16.0`; `bilayers-schema` stays unpinned upstream. |
+| `.claude/skills/update-workflow/SKILL.md` | The template's v0.1.0 `workflow-files/`: keep the template pinned to a release tag, and move it in both files together. |
+
+Verified on Windows (Docker 29.10.1, CPU): `bilayers-auto validate config.yaml --slurm` no issues;
+`pytest -m "not container"` 12 passed; `pytest -m container` passed (image rebuilt; it has
+bilayers-auto-container `505bd34` = `v0.1.0` and fair-metadata-integration 0.16.0);
+`./run.sh tests/data/2d/in <out>`: the three masks identical to `tests/data/2d/expected` (0 pixels
+differ). No change in results.
+
 ## Still to verify
 
 - **GPU**: not tested; the machine used has no NVIDIA GPU. The CUDA 12.6 build needs a driver ≥ 560
