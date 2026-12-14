@@ -79,8 +79,8 @@ as extra images or are written next to the input.
 
 ## Run it yourself
 
-**Get the image**: `docker pull cellularimagingcf/bilayers_cellpose:v1.0.0`, once it is released (see
-[Releasing](#releasing)), or build it: `docker build -t cellularimagingcf/bilayers_cellpose:v1.0.0 .`
+**Get the image**: `docker pull cellularimagingcf/bilayers_cellpose:v1.0.1`, or build it:
+`docker build -t cellularimagingcf/bilayers_cellpose:v1.0.1 .`
 (about 10 GB: PyTorch with CUDA and the four models).
 
 **With the script** (on Windows from Git Bash):
@@ -97,9 +97,9 @@ RUNTIME=apptainer GPU=1 IMAGE=bilayers_cellpose.sif ./run.sh <in> <out> --pretra
 **Without the script**, the commands it runs:
 
 ```bash
-docker run --rm --gpus all -v <in>:/data/in -v <out>:/data/out cellularimagingcf/bilayers_cellpose:v1.0.0 \
+docker run --rm --gpus all -v <in>:/data/in -v <out>:/data/out cellularimagingcf/bilayers_cellpose:v1.0.1 \
   --dir=/data/in --savedir=/data/out --diameter=30
-apptainer run --nv --bind <in>:/data/in,<out>:/data/out docker://cellularimagingcf/bilayers_cellpose:v1.0.0 \
+apptainer run --nv --bind <in>:/data/in,<out>:/data/out docker://cellularimagingcf/bilayers_cellpose:v1.0.1 \
   --dir=/data/in --savedir=/data/out --diameter=30
 ```
 
