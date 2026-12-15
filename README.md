@@ -62,6 +62,7 @@ Slurm needs a GPU partition / `--gres=gpu:1` and `apptainer run --nv`; Docker ne
 | `--flow3D_smooth` | float | `0.0` | Gaussian smoothing of the 3-D flows (e.g. `1` against fragmented masks) |
 | `--use_gpu` | checkbox | on | Use a CUDA GPU when available |
 | `--batch_size` | integer | `8` | Tiles per batch; lower it when the GPU runs out of memory |
+| `--output_labels_only` | checkbox | on | Only the masks; off: each mask inside an OME-Zarr copy of its input image (`labels/`) |
 
 The defaults are those of Cellpose's command line. Not exposed: training, custom models, image restoration,
 and the extra Cellpose outputs (PNG masks, outlines, flows, ImageJ ROIs). These would be imported into OMERO
@@ -76,6 +77,10 @@ as extra images or are written next to the input.
   axes larger than 1) and the input's pixel sizes. In 2-D without stitching, each Z plane and time point is
   labelled on its own; label numbers don't follow cells across planes or time points. The output folder also
   holds the RO-Crate: `ro-crate-metadata.json`, `config.yaml` and `parameters.yaml`.
+- **With `--output_labels_only` off**: instead of the mask files, per image `<name>.ome.zarr`, an OME-Zarr copy
+  of the input image with its mask in `labels/<name>_cp_masks` (NGFF labels), for viewers and imports that
+  take labels inside the image (BIOMERO: `Import_Label_Zarrs` with `Import_Only_Labels`, or the copied image
+  is imported again).
 
 ## Run it yourself
 

@@ -287,5 +287,17 @@ parameters:
   optional: false
   section_id: hardware
   mode: advanced
+- name: output_labels_only
+  type: checkbox
+  label: Output labels only
+  description: Write only the masks (on), or write each into an OME-Zarr copy of its input image, as
+    NGFF labels (off; the image is copied into the output, so import only the labels).
+  default: true
+  append_value: false
+  cli_tag: --output_labels_only
+  cli_order: 20
+  optional: false
+  section_id: outputs
+  mode: advanced
 
 display_only:

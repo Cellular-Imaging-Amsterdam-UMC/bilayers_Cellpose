@@ -68,6 +68,26 @@ bilayers-auto-container `505bd34` = `v0.1.0` and fair-metadata-integration 0.16.
 `./run.sh tests/data/2d/in <out>`: the three masks identical to `tests/data/2d/expected` (0 pixels
 differ). No change in results.
 
+## Template v0.2.0: label outputs (2026-12-15)
+
+With AI assistance (Claude Code), for
+[biomero-workflows#3](https://github.com/NL-BioImaging/biomero-workflows/issues/3): the template's
+v0.2.0 writes outputs with `subtype: [label]` as the run's `output_labels_only` parameter says.
+
+| Change | What it does |
+|---|---|
+| `Dockerfile`, `requirements-dev.txt` | Install `bilayers-auto-container` at `@v0.2.0` (was `@v0.1.0`). |
+| `config.yaml` | New `output_labels_only` checkbox (default on, `outputs` section, advanced): on, only the masks, as before (`_cp_masks` already has a label hint, so the names do not change); off, each mask goes into an OME-Zarr copy of its input image, as `labels/<name>_cp_masks`. The template handles it; it is not passed to Cellpose. |
+| `README.md`, `.claude/skills/workflow-outputs/SKILL.md` | The parameter, and the output with it off. |
+
+Verified on Windows (Docker 29.10.1, CPU): `bilayers-auto validate config.yaml --slurm` no issues
+(the parameter is not in `bilayers-auto command`'s tool command); `pytest -m "not container"` 12
+passed; `pytest -m container` passed (image rebuilt with v0.2.0); `./run.sh tests/data/2d/in <out>
+--use_gpu=False`: the three masks match `tests/data/2d/expected` (Dice 1.000, 227/74/38 objects, same
+names). `bilayers-auto container-test --param output_labels_only=False` on `tests/data/2d/in`: per
+image `<name>.ome.zarr` (OME-Zarr 0.4 copy of the TIFF input) with `labels/<name>_cp_masks`
+(`image-label`, `source: ../../`). No change in results with the default.
+
 ## Still to verify
 
 - **GPU**: not tested; the machine used has no NVIDIA GPU. The CUDA 12.6 build needs a driver ≥ 560
@@ -75,5 +95,6 @@ differ). No change in results.
   the CPU reference in a few pixels.
 - BIOMERO/Slurm: not deployed (not part of this procedure). The Slurm job must request a GPU and run
   Apptainer with `--nv` to use it, and needs room for a 20 GB image (≈8 GB SIF).
+- BIOMERO import of the `output_labels_only` off output (`Import_Label_Zarrs`, `Import_Only_Labels`).
 - Apptainer/Podman runs of `run.sh`; `augment`, `no_resample`, `niter`, `flow3D_smooth`,
   `stitch_threshold` not exercised in a run.

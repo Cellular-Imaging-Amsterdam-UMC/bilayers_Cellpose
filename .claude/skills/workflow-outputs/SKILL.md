@@ -75,6 +75,14 @@ points and Z planes are axes of the same file (`TZYX`), not more files. With `OU
 mask is an OME-Zarr store `<name>_cp_masks.ome.zarr` instead; with `ZIP_OUTPUT=true` everything is
 inside `cellpose.zip`. No input images are copied (`RO_CRATE_INPUT=reference`).
 
+With `output_labels_only` off, the folder holds no mask files but, per input image, `<name>.ome.zarr`: an
+OME-Zarr copy of the input image with its mask as NGFF labels in `labels/<name>_cp_masks` (the same
+values; `image-label` metadata with `source: ../../`; listed in `labels/.zattrs`). Seen in a test run
+(`tests/data/2d/in`, OME-Zarr 0.4). The label group also holds the small RO-Crate biomero-converter
+writes for each store it makes (`ro-crate-metadata.json`); it is not part of the output's crate. Load
+the masks from it with e.g. `zarr.open(f"{name}.ome.zarr/labels/{name}_cp_masks")["s0"]` (the dataset
+paths are in its `multiscales`); the loader below reads the default (mask files) only.
+
 ## How the outputs fit together
 
 - **Files of one input image:** `<name>.<ext>` in the input folder → `<name>_cp_masks.ome.tif`
