@@ -98,3 +98,19 @@ image `<name>.ome.zarr` (OME-Zarr 0.4 copy of the TIFF input) with `labels/<name
 - BIOMERO import of the `output_labels_only` off output (`Import_Label_Zarrs`, `Import_Only_Labels`).
 - Apptainer/Podman runs of `run.sh`; `augment`, `no_resample`, `niter`, `flow3D_smooth`,
   `stitch_threshold` not exercised in a run.
+
+## Template v0.2.1 (2026-12-15)
+
+With AI assistance (Claude Code), for
+[biomero-workflows#3](https://github.com/NL-BioImaging/biomero-workflows/issues/3).
+
+| Change | What it does |
+|---|---|
+| `Dockerfile`, `requirements-dev.txt` | Install `bilayers-auto-container` at `@v0.2.1` (was `@v0.2.0`): with `output_labels_only` off, the masks inside the image copy get the image's pixel sizes, origin and units (were scale 1) and no nested RO-Crate. |
+| `.claude/skills/update-workflow/SKILL.md` | The template's v0.2.1 version: results are checked within margins (Dice, object counts, tolerances), not for identity. |
+
+Verified on Windows (Docker, CPU): `bilayers-auto validate config.yaml --slurm` no issues;
+`pytest -m "not container"` 12 passed; `pytest -m container` passed (image rebuilt, template 0.2.1
+in the image); `./run.sh tests/data/2d/in <out> --use_gpu=False` matches `tests/data/2d/expected`
+within the margins (Dice 1.000; 227/74/38 objects); with `--output_labels_only=False` each mask is in
+`<name>.ome.zarr/labels/<name>_cp_masks`. No change in results with the default.
