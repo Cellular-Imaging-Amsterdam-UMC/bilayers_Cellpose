@@ -1,5 +1,7 @@
 # bilayers_Cellpose
 
+> 🧩 **Standalone tool, also integrated in <img src="https://raw.githubusercontent.com/NL-BioImaging/OMERO.biomero/refs/tags/v1.2.1/webapp/src/img/biomero-logo.svg" alt="BIOMERO" height="16" style="height:16px; width:auto; vertical-align:middle;"> BIOMERO 2.0** — Use it on its own (see below), or as part of a complete FAIR infrastructure: see the [**NL-BIOMERO Documentation**](https://nl-bioimaging.github.io/NL-BIOMERO/) 📖
+
 > This bilayers workflow container was generated with AI assistance (Claude Code, using the
 > `create-bilayers-container` skill) using
 > [bilayers-auto-container](https://github.com/NL-BioImaging/bilayers-auto-container) from
