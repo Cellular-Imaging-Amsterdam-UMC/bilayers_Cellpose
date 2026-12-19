@@ -27,7 +27,7 @@ RUN mkdir -p "$CELLPOSE_LOCAL_MODELS_PATH" && cd "$CELLPOSE_LOCAL_MODELS_PATH" \
 # <<< tool layer
 
 # --- bilayers layer: spec parsing, OME-Zarr conversion, RO-Crate ---
-RUN pip install "bilayers-auto-container @ git+https://github.com/NL-BioImaging/bilayers-auto-container.git@v0.2.1"
+RUN pip install "bilayers-auto-container @ git+https://github.com/NL-BioImaging/bilayers-auto-container.git@v0.3.0"
 
 LABEL org.opencontainers.image.title="bilayers_Cellpose" \
       org.opencontainers.image.description="bilayers workflow container for Cellpose, generated using bilayers-auto-container (https://github.com/NL-BioImaging/bilayers-auto-container)" \
