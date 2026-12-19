@@ -126,6 +126,7 @@ The tool layer and its results are unchanged.
 | What | Change |
 |---|---|
 | `Dockerfile`, `requirements-dev.txt` | `bilayers-auto-container` pinned to **v0.3.0** (was v0.2.1). |
+| `run.sh` | `--params` also takes an earlier run's output folder, mounted read-only for the container. |
 | `README.md` | The README's *Run it yourself* says how to run again with an earlier run's values; the container contract link points to v0.3.0. |
 
 Verified: `bilayers-auto validate config.yaml --slurm` and `pytest -m "not container"` pass with v0.3.0. Not

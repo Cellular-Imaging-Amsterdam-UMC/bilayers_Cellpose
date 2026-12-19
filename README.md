@@ -124,10 +124,9 @@ do_3D: true
 anisotropy: 2.0
 ```
 
-To run again with an earlier run's values, give its `parameters.yaml` (every output folder has one):
-`./run.sh images/ more-results/ --params results/parameters.yaml`. Arguments on the command line still
-win, e.g. to change one value, and the output folder is the new run's. With `docker run`, mount the
-earlier output folder and give it as `--params` (template v0.3.0).
+To run again with an earlier run's values, give its output folder (or the `parameters.yaml` in it):
+`./run.sh images/ more-results/ --params results`. Arguments on the command line still win, e.g. to
+change one value, and the output folder is the new run's (template v0.3.0).
 
 **Settings** (environment, e.g. `ZIP_OUTPUT=true ./run.sh ...`, or `-e NAME=value` / `--env NAME=value`):
 `OUTPUT_FORMAT` (`auto`: keep the TIFF masks; `zarr`: convert them to OME-Zarr), `ZIP_OUTPUT` (`true`: one
